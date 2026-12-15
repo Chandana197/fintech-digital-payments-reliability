@@ -1,0 +1,7 @@
+const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const {createServer}=require('../server');const dbPath=path.join(__dirname,'..','data','db.json');
+test('payments API enforces idempotency and safe retry rules',async t=>{const original=fs.readFileSync(dbPath);const server=createServer();await new Promise(r=>server.listen(0,r));const base='http://127.0.0.1:'+server.address().port;t.after(async()=>{await new Promise(r=>server.close(r));fs.writeFileSync(dbPath,original);});const post=(url,data)=>fetch(base+url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+const payload={merchant:'Test Merchant',amount:125,idempotencyKey:'test-key-12345'};let r=await post('/api/payments',payload);assert.equal(r.status,201);const first=await r.json();r=await post('/api/payments',payload);assert.equal(r.status,200);const duplicate=await r.json();assert.equal(duplicate.id,first.id);
+r=await post('/api/transactions/'+first.id+'/retry',{});assert.equal(r.status,409);
+r=await post('/api/transactions/'+first.id+'/simulate',{status:'failed',message:'Confirmed failure in test'});assert.equal(r.status,200);
+r=await post('/api/transactions/'+first.id+'/retry',{});assert.equal(r.status,201);const retry=await r.json();assert.equal(retry.retryOf,first.id);assert.equal(retry.status,'pending');
+});

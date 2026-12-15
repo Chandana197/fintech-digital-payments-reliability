@@ -1,0 +1,22 @@
+{
+  "transactions": [
+    {
+      "id": "PS-782941",
+      "amount": 499,
+      "currency": "INR",
+      "merchant": "City Utilities",
+      "status": "pending",
+      "idempotencyKey": "seed-782941",
+      "createdAt": "2026-12-15T12:00:00.000Z",
+      "updatedAt": "2026-12-15T12:00:00.000Z",
+      "events": [
+        {
+          "status": "pending",
+          "message": "Waiting for payment confirmation.",
+          "at": "2026-12-15T12:00:00.000Z"
+        }
+      ]
+    }
+  ],
+  "audit": []
+}
